@@ -120,26 +120,7 @@ public class OrderService {
 
         List<OrderItem> items = orderItemRepository.findByOrderId(id);
 
-        // 가용재고(실물재고 - 이미 예약된 수량) 기준으로 확인.
-        // 다른 매장의 승인된 발주가 이미 예약해둔 물량은 이중으로 배정되지 않도록 함.
-        for (OrderItem item : items) {
-            WarehouseStock warehouseStock = warehouseStockRepository
-                    .findByWarehouseIdAndProductOptionId(warehouse.getId(), item.getProductOption().getId())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.WAREHOUSE_STOCK_NOT_FOUND));
-
-            if (warehouseStock.getAvailableQuantity() < item.getQuantity()) {
-                throw new BusinessException(ErrorCode.WAREHOUSE_STOCK_INSUFFICIENT);
-            }
-        }
-
-        // 검증 통과 → 실물재고는 그대로 두고 예약 수량만 걸어둠 (아직 창고에서 안 나간 상태)
-        for (OrderItem item : items) {
-            WarehouseStock warehouseStock = warehouseStockRepository
-                    .findByWarehouseIdAndProductOptionId(warehouse.getId(), item.getProductOption().getId())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.WAREHOUSE_STOCK_NOT_FOUND));
-
-            warehouseStock.reserve(item.getQuantity());
-        }
+        reserveStock(warehouse, items);
 
         // 매장 쪽엔 "출고 준비중"으로 보이지만, 실제 데이터는 APPROVED 그대로
         order.updateStatus(OrderStatus.APPROVED, approvedBy);
@@ -264,5 +245,19 @@ public class OrderService {
         order.updateStatus(OrderStatus.RECEIVED, order.getApprovedBy());
         stockWebSocketService.sendOrderUpdate(id, OrderStatus.RECEIVED.name());
         return OrderResponseDto.from(order, items);
+    }
+    // 승인: 가용재고를 확인하고 예약만 건다 (실물재고는 출고 때 차감)
+    // 한 줄씩 함께 처리해야, 같은 상품이 두 줄이어도 초과 예약되지 않는다
+    private void reserveStock(Warehouse warehouse, List<OrderItem> items) {
+        for (OrderItem item : items) {
+            WarehouseStock warehouseStock = warehouseStockRepository
+                    .findByWarehouseIdAndProductOptionId(warehouse.getId(), item.getProductOption().getId())
+                    .orElseThrow(() -> new BusinessException(ErrorCode.WAREHOUSE_STOCK_NOT_FOUND));
+
+            if (warehouseStock.getAvailableQuantity() < item.getQuantity()) {
+                throw new BusinessException(ErrorCode.WAREHOUSE_STOCK_INSUFFICIENT);
+            }
+            warehouseStock.reserve(item.getQuantity());
+        }
     }
 }

@@ -8,6 +8,7 @@ public enum ErrorCode {
 
     // 공통
     INVALID_INPUT(HttpStatus.BAD_REQUEST, "INVALID_INPUT", "잘못된 입력값입니다."),
+    CONCURRENT_MODIFICATION(HttpStatus.CONFLICT, "CONCURRENT_MODIFICATION", "다른 요청이 먼저 수정했습니다. 새로고침 후 다시 시도해 주세요."),
 
     // 사용자
     USER_NOT_FOUND(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", "사용자를 찾을 수 없습니다."),
@@ -48,7 +49,7 @@ public enum ErrorCode {
     ALLOCATION_NOT_FOUND(HttpStatus.NOT_FOUND, "ALLOCATION_NOT_FOUND", "배분을 찾을 수 없습니다."),
     ALLOCATION_INVALID_STATUS(HttpStatus.BAD_REQUEST, "ALLOCATION_INVALID_STATUS", "현재 상태에서 처리할 수 없습니다."),
     ALLOCATION_ALREADY_CANCELLED(HttpStatus.BAD_REQUEST, "ALLOCATION_ALREADY_CANCELLED", "이미 취소된 배분입니다."),
-    ALLOCATION_CANNOT_CANCEL(HttpStatus.BAD_REQUEST, "ALLOCATION_CANNOT_CANCEL", "입고완료된 배분은 취소할 수 없습니다."),
+    ALLOCATION_CANNOT_CANCEL(HttpStatus.BAD_REQUEST, "ALLOCATION_CANNOT_CANCEL", "출고되었거나 입고완료된 배분은 취소할 수 없습니다."),
 
     // 발주
     ORDER_NOT_FOUND(HttpStatus.NOT_FOUND, "ORDER_NOT_FOUND", "발주를 찾을 수 없습니다."),

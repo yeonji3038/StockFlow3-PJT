@@ -2,7 +2,6 @@ package com.stockflow.hq.domain.store.service;
 
 import com.stockflow.hq.domain.product.entity.ProductOption;
 import com.stockflow.hq.domain.product.repository.ProductOptionRepository;
-import com.stockflow.hq.domain.stockhistory.entity.StockHistoryReason;
 import com.stockflow.hq.domain.stockhistory.entity.StockHistoryType;
 import com.stockflow.hq.domain.stockhistory.service.StockHistoryService;
 import com.stockflow.hq.domain.store.dto.StoreStockRequestDto;
@@ -91,16 +90,15 @@ public class StoreStockService {
         // 수량 변동이 있을 때만 이력 기록
         if (diff != 0) {
             StockHistoryType type = diff > 0 ? StockHistoryType.IN : StockHistoryType.OUT;
-            StockHistoryReason reason = request.getReason() != null
-                    ? request.getReason()
-                    : StockHistoryReason.SALE;
+            StockEditReason editReason = StockEditReason.from(request.getReason());
 
             stockHistoryService.record(
                     storeStock.getStore(),
                     null,
                     storeStock.getProductOption(),
                     type,
-                    reason,
+                    editReason.reason(),
+                    editReason.detail(),
                     Math.abs(diff),
                     updatedBy
             );
@@ -116,7 +114,7 @@ public class StoreStockService {
                             .timestamp(LocalDateTime.now())
                             .storeId(storeStock.getStore().getId())
                             .productOptionId(storeStock.getProductOption().getId())
-                            .reason(reason.name())
+                            .reason(editReason.reason().name())
                             .build()
             );
         }
