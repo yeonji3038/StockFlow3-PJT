@@ -28,17 +28,23 @@ public class StockHistoryService {
     public void record(Store store, Warehouse warehouse, ProductOption productOption,
                        StockHistoryType type, StockHistoryReason reason,
                        int quantity, User createdBy) {
-        StockHistory history = StockHistory.builder()
+        record(store, warehouse, productOption, type, reason, null, quantity, createdBy);
+    }
+
+    @Transactional
+    public void record(Store store, Warehouse warehouse, ProductOption productOption,
+                       StockHistoryType type, StockHistoryReason reason, String reasonDetail,
+                       int quantity, User createdBy) {
+        stockHistoryRepository.save(StockHistory.builder()
                 .store(store)
                 .warehouse(warehouse)
                 .productOption(productOption)
                 .type(type)
                 .reason(reason)
+                .reasonDetail(reasonDetail)
                 .quantity(quantity)
                 .createdBy(createdBy)
-                .build();
-
-        stockHistoryRepository.save(history);
+                .build());
     }
 
     // 전체 이력 조회

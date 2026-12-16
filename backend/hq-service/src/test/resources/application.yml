@@ -1,0 +1,5 @@
+# 테스트 전용 설정 (@DataJpaTest 는 내장 H2 사용)
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop

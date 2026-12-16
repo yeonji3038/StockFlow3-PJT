@@ -116,13 +116,17 @@ public class AllocationService {
         User approvedBy = userRepository.findById(approvedById)
                 .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
 
+        List<AllocationItem> items = allocationItemRepository.findByAllocationId(id);
+
+        reserveStock(allocation, items);
+
         allocation.updateStatus(AllocationStatus.APPROVED, approvedBy);
 
         // WebSocket: 승인 알림 + 대시보드 갱신
         stockWebSocketService.sendAllocationUpdate(id, AllocationStatus.APPROVED.name());
         stockWebSocketService.sendDashboardUpdate();
 
-        return AllocationResponseDto.from(allocation, allocationItemRepository.findByAllocationId(id));
+        return AllocationResponseDto.from(allocation, items);
     }
 
     // 배분 출고 (창고 재고 차감)
@@ -138,18 +142,15 @@ public class AllocationService {
         List<AllocationItem> items = allocationItemRepository.findByAllocationId(id);
 
         for (AllocationItem item : items) {
-            WarehouseStock warehouseStock = warehouseStockRepository
-                    .findByWarehouseIdAndProductOptionId(
-                            allocation.getWarehouse().getId(),
-                            item.getProductOption().getId())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.WAREHOUSE_STOCK_NOT_FOUND));
+            WarehouseStock warehouseStock = findWarehouseStock(allocation, item);
 
             if (warehouseStock.getQuantity() < item.getQuantity()) {
                 throw new BusinessException(ErrorCode.WAREHOUSE_STOCK_INSUFFICIENT);
             }
 
-            int updatedQty = warehouseStock.getQuantity() - item.getQuantity();
-            warehouseStock.updateQuantity(updatedQty);
+            // 실물재고 차감 + 예약 해제
+            warehouseStock.confirmShipment(item.getQuantity());
+            int updatedQty = warehouseStock.getQuantity();
 
             // WebSocket: 저재고 감지 시 알림
             if (updatedQty <= 10) {
@@ -233,11 +234,15 @@ public class AllocationService {
         Allocation allocation = allocationRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ErrorCode.ALLOCATION_NOT_FOUND));
 
-        if (allocation.getStatus() == AllocationStatus.RECEIVED) {
+        if (allocation.isShipped()) {
             throw new BusinessException(ErrorCode.ALLOCATION_CANNOT_CANCEL);
         }
         if (allocation.getStatus() == AllocationStatus.CANCELLED) {
             throw new BusinessException(ErrorCode.ALLOCATION_ALREADY_CANCELLED);
+        }
+
+        if (allocation.getStatus() == AllocationStatus.APPROVED) {
+            releaseReservedStock(allocation);
         }
 
         allocation.updateStatus(AllocationStatus.CANCELLED, allocation.getApprovedBy());
@@ -247,5 +252,33 @@ public class AllocationService {
         stockWebSocketService.sendDashboardUpdate();
 
         return AllocationResponseDto.from(allocation, allocationItemRepository.findByAllocationId(id));
+    }
+
+    // 승인: 실물재고는 그대로 두고 예약만 건다
+    // 확인과 예약을 한 줄씩 함께 처리해야, 같은 상품이 두 줄이어도 초과 예약되지 않는다
+    private void reserveStock(Allocation allocation, List<AllocationItem> items) {
+        for (AllocationItem item : items) {
+            WarehouseStock warehouseStock = findWarehouseStock(allocation, item);
+
+            if (warehouseStock.getAvailableQuantity() < item.getQuantity()) {
+                throw new BusinessException(ErrorCode.WAREHOUSE_STOCK_INSUFFICIENT);
+            }
+            warehouseStock.reserve(item.getQuantity());
+        }
+    }
+
+    // 승인 취소: 걸어둔 예약을 푼다
+    private void releaseReservedStock(Allocation allocation) {
+        for (AllocationItem item : allocationItemRepository.findByAllocationId(allocation.getId())) {
+            findWarehouseStock(allocation, item).releaseReservation(item.getQuantity());
+        }
+    }
+
+    private WarehouseStock findWarehouseStock(Allocation allocation, AllocationItem item) {
+        return warehouseStockRepository
+                .findByWarehouseIdAndProductOptionId(
+                        allocation.getWarehouse().getId(),
+                        item.getProductOption().getId())
+                .orElseThrow(() -> new BusinessException(ErrorCode.WAREHOUSE_STOCK_NOT_FOUND));
     }
 }

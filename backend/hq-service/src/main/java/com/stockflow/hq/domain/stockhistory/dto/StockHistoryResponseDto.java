@@ -30,6 +30,7 @@ public class StockHistoryResponseDto {
     private Long createdById;
     private String createdByName;
     private LocalDateTime createdAt;
+    private String reasonDetail;
 
     public static StockHistoryResponseDto from(StockHistory history) {
         return StockHistoryResponseDto.builder()
@@ -51,6 +52,7 @@ public class StockHistoryResponseDto {
                 .createdById(history.getCreatedBy() != null ? history.getCreatedBy().getId() : null)
                 .createdByName(history.getCreatedBy() != null ? history.getCreatedBy().getName() : null)
                 .createdAt(history.getCreatedAt())
+                .reasonDetail(history.getReasonDetail())
                 .build();
     }
 }

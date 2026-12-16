@@ -2,6 +2,7 @@ package com.stockflow.hq.domain.warehouse.entity;
 
 import com.stockflow.hq.domain.product.entity.ProductOption;
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 import lombok.*;
 
 @Entity
@@ -15,6 +16,12 @@ public class WarehouseStock {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+
+    @Version
+    @ColumnDefault("0")
+    @Column(nullable = false)
+    private Long version;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "warehouse_id")

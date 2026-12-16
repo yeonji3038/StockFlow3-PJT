@@ -1,6 +1,8 @@
 package com.stockflow.hq.domain.stockhistory.entity;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import java.util.*;
+
 
 public enum StockHistoryReason {
     ALLOCATION("배분"),
@@ -24,11 +26,13 @@ public enum StockHistoryReason {
 
     @JsonCreator
     public static StockHistoryReason from(String value) {
-        for (StockHistoryReason reason : values()) {
-            if (reason.description.equals(value) || reason.name().equals(value)) {
-                return reason;
-            }
-        }
-        throw new IllegalArgumentException("유효하지 않은 재고 변동 사유: " + value);
+        return find(value)
+                .orElseThrow(() -> new IllegalArgumentException("유효하지 않은 재고 변동 사유: " + value));
+    }
+
+    public static Optional<StockHistoryReason> find(String value) {
+        return Arrays.stream(values())
+                .filter(reason -> reason.description.equals(value) || reason.name().equals(value))
+                .findFirst();
     }
 }

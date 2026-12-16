@@ -39,6 +39,9 @@ public class StockHistory {
     @Enumerated(EnumType.STRING)
     private StockHistoryReason reason;
 
+    @Column(name = "reason_detail", length = 200)
+    private String reasonDetail;
+
     private int quantity;
 
     @ManyToOne(fetch = FetchType.LAZY)
