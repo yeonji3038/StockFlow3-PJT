@@ -8,7 +8,6 @@ import ErpPageFrame from '../components/ui/ErpPageFrame'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import {
   ErpChevronBack,
-  ErpFooterPrimary,
   ErpFormCell,
   ErpFormLabel,
   ErpFormRow,
@@ -45,6 +44,7 @@ export default function StoreStockDetailPage() {
   const [reasonPreset, setReasonPreset] = useState('')
   const [reasonOther, setReasonOther] = useState('')
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [saveSuccess, setSaveSuccess] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
 
   const canEdit = canEditStoreStock(role, myStoreId, storeId)
@@ -98,12 +98,14 @@ export default function StoreStockDetailPage() {
       return
     }
     setSaveError(null)
+    setSaveSuccess(null)
     setSaving(true)
     try {
       const body: { quantity: number; reason?: string } = { quantity: q }
       const r = buildReasonPayload(reasonPreset, reasonOther)
       if (r) body.reason = r
       await api.put(`/api/stores/${storeId}/stocks/${row.id}`, body)
+      setSaveSuccess(`저장되었습니다. 현재 수량: ${q}`)
       await load()
     } catch (err) {
       if (isAxiosError(err)) {
@@ -140,166 +142,165 @@ export default function StoreStockDetailPage() {
   }
 
   return (
-    <ErpPageFrame
-      title={row.productName}
-      actions={backLink}
-      footer={
-        canEdit ? (
+    <div>
+      <ErpPageFrame title={row.productName} actions={backLink}>
+        <div className="border-b border-slate-300 px-3 py-1 text-[11px] text-slate-500">
+          {row.storeName} · SKU {row.skuCode}
+        </div>
+
+        <ErpToolbar>
+          <span className="text-xs font-semibold text-slate-700">상품 정보</span>
+        </ErpToolbar>
+
+        <ErpFormTable>
+          <ErpFormRow>
+            <ErpFormLabel>상품명</ErpFormLabel>
+            <ErpFormCell colSpan={3}>
+              <span className="px-1 text-xs font-medium text-slate-900">{row.productName}</span>
+            </ErpFormCell>
+          </ErpFormRow>
+          <ErpFormRow>
+            <ErpFormLabel>SKU</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 font-mono text-xs text-slate-800">{row.skuCode}</span>
+            </ErpFormCell>
+            <ErpFormLabel>색상</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs text-slate-800">{row.color}</span>
+            </ErpFormCell>
+          </ErpFormRow>
+          <ErpFormRow>
+            <ErpFormLabel>사이즈</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs text-slate-800">{row.size}</span>
+            </ErpFormCell>
+            <ErpFormLabel>현재 수량</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs font-medium tabular-nums text-slate-900">{row.quantity}</span>
+            </ErpFormCell>
+          </ErpFormRow>
+        </ErpFormTable>
+
+        {canEdit ? (
           <>
-            {saveError ? <span className="mr-auto text-xs text-rose-600">{saveError}</span> : null}
+            <ErpToolbar>
+              <span className="text-xs font-semibold text-slate-700">수량 수정</span>
+            </ErpToolbar>
+
+            <ErpFormTable>
+              <ErpFormRow>
+                <ErpFormLabel required>새 수량</ErpFormLabel>
+                <ErpFormCell>
+                  <div className="flex items-center gap-1 px-1">
+                    <button
+                      type="button"
+                      onClick={() => bumpQty(-1)}
+                      disabled={saving}
+                      className={[erpToolbarBtnClass(), 'w-7 px-0 text-base'].join(' ')}
+                    >
+                      −
+                    </button>
+                    <input
+                      type="number"
+                      min={0}
+                      step={1}
+                      value={editQty}
+                      onChange={(e) => {
+                        const v = e.target.value
+                        if (v === '') {
+                          setEditQty(0)
+                          return
+                        }
+                        const n = Number.parseInt(v, 10)
+                        setEditQty(Number.isFinite(n) && n >= 0 ? n : 0)
+                      }}
+                      disabled={saving}
+                      className={[erpInputClass(), 'w-20 text-center tabular-nums'].join(' ')}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => bumpQty(1)}
+                      disabled={saving}
+                      className={[erpToolbarBtnClass(), 'w-7 px-0 text-base'].join(' ')}
+                    >
+                      +
+                    </button>
+                  </div>
+                </ErpFormCell>
+                <ErpFormLabel>수정 사유</ErpFormLabel>
+                <ErpFormCell>
+                  <select
+                    value={reasonPreset}
+                    onChange={(e) => {
+                      setReasonPreset(e.target.value)
+                      if (e.target.value !== '기타') setReasonOther('')
+                    }}
+                    disabled={saving}
+                    className={erpSelectClass()}
+                  >
+                    {STOCK_EDIT_REASONS.map((o) => (
+                      <option key={o.value === '' ? '_none' : o.value} value={o.value}>
+                        {o.label}
+                      </option>
+                    ))}
+                  </select>
+                </ErpFormCell>
+              </ErpFormRow>
+              {reasonPreset === '기타' ? (
+                <ErpFormRow>
+                  <ErpFormLabel>기타 사유</ErpFormLabel>
+                  <ErpFormCell colSpan={3}>
+                    <input
+                      value={reasonOther}
+                      onChange={(e) => setReasonOther(e.target.value)}
+                      disabled={saving}
+                      placeholder="사유를 입력하세요"
+                      className={erpInputClass()}
+                    />
+                  </ErpFormCell>
+                </ErpFormRow>
+              ) : null}
+            </ErpFormTable>
+          </>
+        ) : (
+          <>
+            <ErpToolbar>
+              <span className="text-xs font-semibold text-slate-700">수량</span>
+            </ErpToolbar>
+            <ErpFormTable>
+              <ErpFormRow>
+                <ErpFormLabel>안내</ErpFormLabel>
+                <ErpFormCell colSpan={3}>
+                  <span className="px-1 text-xs text-slate-600">
+                    이 매장 재고는 조회만 가능합니다. 수량 수정은 본사(HQ) 또는 해당 매장 관리자만 할 수 있습니다.
+                  </span>
+                </ErpFormCell>
+              </ErpFormRow>
+              <ErpFormRow>
+                <ErpFormLabel>수량</ErpFormLabel>
+                <ErpFormCell colSpan={3}>
+                  <span className="px-1 text-xs font-semibold tabular-nums text-slate-900">{row.quantity}</span>
+                </ErpFormCell>
+              </ErpFormRow>
+            </ErpFormTable>
+          </>
+        )}
+      </ErpPageFrame>
+
+      {canEdit ? (
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {saveError ? <span className="mr-auto text-xs text-rose-600">{saveError}</span> : null}
+          {saveSuccess ? <span className="mr-auto text-xs text-emerald-600">{saveSuccess}</span> : null}
+          <div className="ml-auto flex items-center gap-2">
             <ErpSecondaryButton type="button" onClick={() => navigate('/store-stock')}>
               취소
             </ErpSecondaryButton>
-            <ErpFooterPrimary>
-              <ErpPrimaryButton type="button" disabled={saving} onClick={() => void save()}>
-                {saving ? '저장 중…' : '저장'}
-              </ErpPrimaryButton>
-            </ErpFooterPrimary>
-          </>
-        ) : undefined
-      }
-    >
-      <div className="border-b border-slate-300 px-3 py-1 text-[11px] text-slate-500">
-        {row.storeName} · SKU {row.skuCode}
-      </div>
-
-      <ErpToolbar>
-        <span className="text-xs font-semibold text-slate-700">상품 정보</span>
-      </ErpToolbar>
-
-      <ErpFormTable>
-        <ErpFormRow>
-          <ErpFormLabel>상품명</ErpFormLabel>
-          <ErpFormCell colSpan={3}>
-            <span className="px-1 text-xs font-medium text-slate-900">{row.productName}</span>
-          </ErpFormCell>
-        </ErpFormRow>
-        <ErpFormRow>
-          <ErpFormLabel>SKU</ErpFormLabel>
-          <ErpFormCell>
-            <span className="px-1 font-mono text-xs text-slate-800">{row.skuCode}</span>
-          </ErpFormCell>
-          <ErpFormLabel>색상</ErpFormLabel>
-          <ErpFormCell>
-            <span className="px-1 text-xs text-slate-800">{row.color}</span>
-          </ErpFormCell>
-        </ErpFormRow>
-        <ErpFormRow>
-          <ErpFormLabel>사이즈</ErpFormLabel>
-          <ErpFormCell>
-            <span className="px-1 text-xs text-slate-800">{row.size}</span>
-          </ErpFormCell>
-          <ErpFormLabel>현재 수량</ErpFormLabel>
-          <ErpFormCell>
-            <span className="px-1 text-xs font-medium tabular-nums text-slate-900">{row.quantity}</span>
-          </ErpFormCell>
-        </ErpFormRow>
-      </ErpFormTable>
-
-      {canEdit ? (
-        <>
-          <ErpToolbar>
-            <span className="text-xs font-semibold text-slate-700">수량 수정</span>
-          </ErpToolbar>
-
-          <ErpFormTable>
-            <ErpFormRow>
-              <ErpFormLabel required>새 수량</ErpFormLabel>
-              <ErpFormCell>
-                <div className="flex items-center gap-1 px-1">
-                  <button
-                    type="button"
-                    onClick={() => bumpQty(-1)}
-                    disabled={saving}
-                    className={[erpToolbarBtnClass(), 'w-7 px-0 text-base'].join(' ')}
-                  >
-                    −
-                  </button>
-                  <input
-                    type="number"
-                    min={0}
-                    step={1}
-                    value={editQty}
-                    onChange={(e) => {
-                      const v = e.target.value
-                      if (v === '') {
-                        setEditQty(0)
-                        return
-                      }
-                      const n = Number.parseInt(v, 10)
-                      setEditQty(Number.isFinite(n) && n >= 0 ? n : 0)
-                    }}
-                    disabled={saving}
-                    className={[erpInputClass(), 'w-20 text-center tabular-nums'].join(' ')}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => bumpQty(1)}
-                    disabled={saving}
-                    className={[erpToolbarBtnClass(), 'w-7 px-0 text-base'].join(' ')}
-                  >
-                    +
-                  </button>
-                </div>
-              </ErpFormCell>
-              <ErpFormLabel>수정 사유</ErpFormLabel>
-              <ErpFormCell>
-                <select
-                  value={reasonPreset}
-                  onChange={(e) => {
-                    setReasonPreset(e.target.value)
-                    if (e.target.value !== '기타') setReasonOther('')
-                  }}
-                  disabled={saving}
-                  className={erpSelectClass()}
-                >
-                  {STOCK_EDIT_REASONS.map((o) => (
-                    <option key={o.value === '' ? '_none' : o.value} value={o.value}>
-                      {o.label}
-                    </option>
-                  ))}
-                </select>
-              </ErpFormCell>
-            </ErpFormRow>
-            {reasonPreset === '기타' ? (
-              <ErpFormRow>
-                <ErpFormLabel>기타 사유</ErpFormLabel>
-                <ErpFormCell colSpan={3}>
-                  <input
-                    value={reasonOther}
-                    onChange={(e) => setReasonOther(e.target.value)}
-                    disabled={saving}
-                    placeholder="사유를 입력하세요"
-                    className={erpInputClass()}
-                  />
-                </ErpFormCell>
-              </ErpFormRow>
-            ) : null}
-          </ErpFormTable>
-        </>
-      ) : (
-        <>
-          <ErpToolbar>
-            <span className="text-xs font-semibold text-slate-700">수량</span>
-          </ErpToolbar>
-          <ErpFormTable>
-            <ErpFormRow>
-              <ErpFormLabel>안내</ErpFormLabel>
-              <ErpFormCell colSpan={3}>
-                <span className="px-1 text-xs text-slate-600">
-                  이 매장 재고는 조회만 가능합니다. 수량 수정은 본사(HQ) 또는 해당 매장 관리자만 할 수 있습니다.
-                </span>
-              </ErpFormCell>
-            </ErpFormRow>
-            <ErpFormRow>
-              <ErpFormLabel>수량</ErpFormLabel>
-              <ErpFormCell colSpan={3}>
-                <span className="px-1 text-xs font-semibold tabular-nums text-slate-900">{row.quantity}</span>
-              </ErpFormCell>
-            </ErpFormRow>
-          </ErpFormTable>
-        </>
-      )}
-    </ErpPageFrame>
+            <ErpPrimaryButton type="button" disabled={saving} onClick={() => void save()}>
+              {saving ? '저장 중…' : '저장'}
+            </ErpPrimaryButton>
+          </div>
+        </div>
+      ) : null}
+    </div>
   )
 }

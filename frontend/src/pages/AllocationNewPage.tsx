@@ -642,9 +642,6 @@ export default function AllocationNewPage() {
                     className="mt-1 h-7 w-full border border-slate-300 bg-white px-2 text-xs text-slate-800 outline-none focus:border-blue-500"
                   />
                 </label>
-                <p className="text-[11px] text-slate-500">
-                  아래 드롭다운은 서로 조합되어 목록을 좁힙니다. API에 브랜드·카테고리·시즌이 없으면 항목이 비어 있을 수 있습니다.
-                </p>
 
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <label className="block text-xs font-medium text-slate-700">

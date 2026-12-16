@@ -8,6 +8,14 @@ import { getRole, getStoreId, getWarehouseId } from '../lib/auth'
 import SectionCard from '../components/ui/SectionCard'
 import ErpPageFrame from '../components/ui/ErpPageFrame'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
+import {
+  ErpFormCell,
+  ErpFormLabel,
+  ErpFormRow,
+  ErpFormTable,
+  ErpPrimaryButton,
+  ErpSecondaryButton,
+} from '../components/ui/erp/ErpLayout'
 import type { Allocation } from '../types/models'
 
 const FLOW_STEPS = [
@@ -93,10 +101,13 @@ export default function AllocationDetailPage() {
       await fn()
       await load()
     } catch (e) {
-      if (e instanceof Error && e.message) {
+      const serverMessage = apiErrorMessage(e, '')
+      if (serverMessage) {
+        setActionError(serverMessage)
+      } else if (e instanceof Error && e.message) {
         setActionError(e.message)
       } else {
-        setActionError(apiErrorMessage(e, '처리에 실패했습니다.'))
+        setActionError('처리에 실패했습니다.')
       }
     } finally {
       setActing(false)
@@ -204,6 +215,7 @@ export default function AllocationDetailPage() {
   const storeName = allocation.storeName ?? '해당 매장'
 
   return (
+    <div className="space-y-3">
     <ErpPageFrame title={`배분 #${allocation.id}`} actions={listLink}>
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-300 px-3 py-1 text-[11px] text-slate-500">
         <span>{allocation.warehouseName} → {allocation.storeName}</span>
@@ -278,79 +290,49 @@ export default function AllocationDetailPage() {
       </SectionCard>
 
       <SectionCard embedded title="배분 정보">
-        <dl className="grid gap-3 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-slate-500">창고</dt>
-            <dd className="font-medium text-slate-900">{allocation.warehouseName}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">매장</dt>
-            <dd className="font-medium text-slate-900">{allocation.storeName}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">요청자</dt>
-            <dd className="text-slate-900">{allocation.requestedByName}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">승인자</dt>
-            <dd className="text-slate-900">{allocation.approvedByName ?? '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">출고 담당</dt>
-            <dd className="text-slate-900">{allocation.shippedByName ?? '—'}</dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">등록일</dt>
-            <dd className="text-slate-800">
-              {allocation.createdAt ? new Date(allocation.createdAt).toLocaleString('ko-KR') : '—'}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-slate-500">수정일</dt>
-            <dd className="text-slate-800">
-              {allocation.updatedAt ? new Date(allocation.updatedAt).toLocaleString('ko-KR') : '—'}
-            </dd>
-          </div>
-        </dl>
+        <ErpFormTable>
+          <ErpFormRow>
+            <ErpFormLabel>창고</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs font-medium text-slate-900">{allocation.warehouseName}</span>
+            </ErpFormCell>
+            <ErpFormLabel>매장</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs font-medium text-slate-900">{allocation.storeName}</span>
+            </ErpFormCell>
+          </ErpFormRow>
+          <ErpFormRow>
+            <ErpFormLabel>요청자</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs text-slate-800">{allocation.requestedByName ?? '—'}</span>
+            </ErpFormCell>
+            <ErpFormLabel>승인자</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs text-slate-800">{allocation.approvedByName ?? '—'}</span>
+            </ErpFormCell>
+          </ErpFormRow>
+          <ErpFormRow>
+            <ErpFormLabel>출고 담당</ErpFormLabel>
+            <ErpFormCell colSpan={3}>
+              <span className="px-1 text-xs text-slate-800">{allocation.shippedByName ?? '—'}</span>
+            </ErpFormCell>
+          </ErpFormRow>
+          <ErpFormRow>
+            <ErpFormLabel>등록일</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs text-slate-800">
+                {allocation.createdAt ? new Date(allocation.createdAt).toLocaleString('ko-KR') : '—'}
+              </span>
+            </ErpFormCell>
+            <ErpFormLabel>수정일</ErpFormLabel>
+            <ErpFormCell>
+              <span className="px-1 text-xs text-slate-800">
+                {allocation.updatedAt ? new Date(allocation.updatedAt).toLocaleString('ko-KR') : '—'}
+              </span>
+            </ErpFormCell>
+          </ErpFormRow>
+        </ErpFormTable>
       </SectionCard>
-
-      {showHqApproveReject && (
-        <SectionCard embedded title="처리">
-          <p className="mb-4 text-sm text-slate-600">요청된 배분에 대해 승인 또는 반려(취소)할 수 있습니다.</p>
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              disabled={acting}
-              onClick={() => void handleApprove()}
-              className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-blue-700 disabled:opacity-50"
-            >
-              승인
-            </button>
-            <button
-              type="button"
-              disabled={acting}
-              onClick={() => void handleReject()}
-              className="rounded-md border border-rose-300 bg-white px-4 py-2 text-sm font-medium text-rose-700 shadow-sm hover:bg-rose-50 disabled:opacity-50"
-            >
-              반려
-            </button>
-          </div>
-        </SectionCard>
-      )}
-
-      {showWarehouseShip && (
-        <SectionCard embedded title="출고">
-          <p className="mb-4 text-sm text-slate-600">승인된 배분을 창고에서 출고 처리합니다.</p>
-          <button
-            type="button"
-            disabled={acting}
-            onClick={() => void handleShip()}
-            className="rounded-md bg-slate-800 px-4 py-2 text-sm font-medium text-white shadow hover:bg-slate-900 disabled:opacity-50"
-          >
-            출고 처리
-          </button>
-        </SectionCard>
-      )}
 
       {isWarehouse && st === 'REQUESTED' && (
         <p className="border-b border-slate-300 px-3 py-2 text-sm text-slate-500">본사 승인 후 출고 처리 버튼이 활성화됩니다.</p>
@@ -358,22 +340,6 @@ export default function AllocationDetailPage() {
 
       {isWarehouse && st === 'APPROVED' && !showWarehouseShip && (
         <p className="border-b border-slate-300 px-3 py-2 text-sm text-slate-500">이 배분은 다른 창고 건입니다. 담당 창고 배분만 출고할 수 있습니다.</p>
-      )}
-
-      {showStoreReceive && (
-        <SectionCard embedded title="매장 입고">
-          <p className="mb-4 text-sm text-slate-600">
-            물품을 받으셨다면 입고 완료로 상태를 갱신해 주세요.
-          </p>
-          <button
-            type="button"
-            disabled={acting}
-            onClick={() => void handleReceive()}
-            className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow hover:bg-emerald-700 disabled:opacity-50"
-          >
-            입고 완료
-          </button>
-        </SectionCard>
       )}
 
       <SectionCard embedded title="품목">
@@ -407,5 +373,36 @@ export default function AllocationDetailPage() {
         )}
       </SectionCard>
     </ErpPageFrame>
+
+      {showHqApproveReject || showWarehouseShip || showStoreReceive ? (
+        <div className="flex justify-end gap-2">
+          {showHqApproveReject ? (
+            <>
+              <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleApprove()}>
+                승인
+              </ErpPrimaryButton>
+              <ErpSecondaryButton
+                type="button"
+                disabled={acting}
+                onClick={() => void handleReject()}
+                className="border-rose-300 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+              >
+                반려
+              </ErpSecondaryButton>
+            </>
+          ) : null}
+          {showWarehouseShip ? (
+            <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleShip()}>
+              출고 처리
+            </ErpPrimaryButton>
+          ) : null}
+          {showStoreReceive ? (
+            <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleReceive()}>
+              입고 완료
+            </ErpPrimaryButton>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   )
 }

@@ -9,8 +9,6 @@ import LoadingSpinner from '../components/ui/LoadingSpinner'
 import {
   ErpChevronBack,
   ErpDataTable,
-  ErpFooterBar,
-  ErpFooterPrimary,
   ErpFormCell,
   ErpFormLabel,
   ErpFormRow,
@@ -165,6 +163,7 @@ export default function OrderDetailPage() {
     isStore && st === 'SHIPPED' && myStoreId != null && order.storeId === myStoreId
 
   return (
+    <div className="space-y-3">
     <ErpPageFrame title={`발주 #${order.id}`} actions={backLink}>
       <div className="border-b border-slate-300 px-3 py-1 text-[11px] text-slate-500">
         {order.storeName} · {orderStatusDisplayText(order)}
@@ -219,38 +218,6 @@ export default function OrderDetailPage() {
         </ErpFormRow>
       </ErpFormTable>
 
-      {showWarehouseShip ? (
-        <>
-          <ErpToolbar>
-            <span className="text-xs font-semibold text-slate-700">출고</span>
-            <span className="ml-2 text-[11px] text-slate-500">승인된 발주를 출고 처리합니다.</span>
-          </ErpToolbar>
-          <ErpFooterBar>
-            <ErpFooterPrimary>
-              <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleShip()}>
-                출고
-              </ErpPrimaryButton>
-            </ErpFooterPrimary>
-          </ErpFooterBar>
-        </>
-      ) : null}
-
-      {showStoreReceive ? (
-        <>
-          <ErpToolbar>
-            <span className="text-xs font-semibold text-slate-700">입고</span>
-            <span className="ml-2 text-[11px] text-slate-500">매장 입고를 완료 처리합니다.</span>
-          </ErpToolbar>
-          <ErpFooterBar>
-            <ErpFooterPrimary>
-              <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleReceive()}>
-                입고완료
-              </ErpPrimaryButton>
-            </ErpFooterPrimary>
-          </ErpFooterBar>
-        </>
-      ) : null}
-
       <ErpToolbar>
         <span className="text-xs font-semibold text-slate-700">발주 품목</span>
         <span className="ml-auto text-[11px] text-slate-500">{(order.items ?? []).length}건</span>
@@ -288,19 +255,37 @@ export default function OrderDetailPage() {
           </tbody>
         </ErpDataTable>
       </ErpGridWrap>
-
-      {showHqApproveReject ? (
-        <ErpFooterBar>
-          <ErpFooterPrimary>
-            <ErpSecondaryButton type="button" disabled={acting} onClick={() => void handleReject()}>
-              반려
-            </ErpSecondaryButton>
-            <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleApprove()}>
-              승인
-            </ErpPrimaryButton>
-          </ErpFooterPrimary>
-        </ErpFooterBar>
-      ) : null}
     </ErpPageFrame>
+
+      {showHqApproveReject || showWarehouseShip || showStoreReceive ? (
+        <div className="flex justify-end gap-2">
+          {showHqApproveReject ? (
+            <>
+              <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleApprove()}>
+                승인
+              </ErpPrimaryButton>
+              <ErpSecondaryButton
+                type="button"
+                disabled={acting}
+                onClick={() => void handleReject()}
+                className="border-rose-300 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+              >
+                반려
+              </ErpSecondaryButton>
+            </>
+          ) : null}
+          {showWarehouseShip ? (
+            <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleShip()}>
+              출고
+            </ErpPrimaryButton>
+          ) : null}
+          {showStoreReceive ? (
+            <ErpPrimaryButton type="button" disabled={acting} onClick={() => void handleReceive()}>
+              입고완료
+            </ErpPrimaryButton>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
   )
 }

@@ -7,8 +7,6 @@ import ErpPageFrame, { ErpAccessDenied } from '../components/ui/ErpPageFrame'
 import LoadingSpinner from '../components/ui/LoadingSpinner'
 import {
   ErpChevronBack,
-  ErpFooterBar,
-  ErpFooterPrimary,
   ErpFormCell,
   ErpFormLabel,
   ErpFormRow,
@@ -119,6 +117,7 @@ export default function AnomalyAlertDetailPage() {
   }
 
   return (
+    <div className="space-y-3">
     <ErpPageFrame title={`이상탐지 #${alert.id}`} actions={backLink}>
       <div className="border-b border-slate-300 px-3 py-1 text-[11px] text-slate-500">
         {alert.storeName ?? `매장 #${alert.storeId}`} · {alert.skuCode ?? '—'}
@@ -208,16 +207,15 @@ export default function AnomalyAlertDetailPage() {
           </ErpFormCell>
         </ErpFormRow>
       </ErpFormTable>
+    </ErpPageFrame>
 
       {!alert.resolved ? (
-        <ErpFooterBar>
-          <ErpFooterPrimary>
-            <ErpPrimaryButton type="button" disabled={resolving} onClick={() => void handleResolve()}>
-              {resolving ? '처리 중…' : '확인 처리'}
-            </ErpPrimaryButton>
-          </ErpFooterPrimary>
-        </ErpFooterBar>
+        <div className="flex justify-end gap-2">
+          <ErpPrimaryButton type="button" disabled={resolving} onClick={() => void handleResolve()}>
+            {resolving ? '처리 중…' : '확인 처리'}
+          </ErpPrimaryButton>
+        </div>
       ) : null}
-    </ErpPageFrame>
+    </div>
   )
 }
