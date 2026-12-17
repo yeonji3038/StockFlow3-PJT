@@ -35,6 +35,10 @@ public class UserService {
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new BusinessException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
+        // 가입 API는 로그인 없이 열려 있으므로, 본사 권한은 여기서 만들 수 없게 한다
+        if (request.getRole() == UserRole.HQ_STAFF) {
+            throw new BusinessException(ErrorCode.HQ_SIGNUP_NOT_ALLOWED);
+        }
 
         Store store = resolveStore(request);
 

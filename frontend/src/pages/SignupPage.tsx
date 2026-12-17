@@ -28,7 +28,6 @@ type StorePreview = {
 const STORE_ROLES: Role[] = ['STORE_MANAGER', 'STAFF']
 
 const ROLE_OPTIONS: { value: Role; label: string }[] = [
-  { value: 'HQ_STAFF', label: '본사(HQ)' },
   { value: 'STORE_MANAGER', label: '매장 관리자' },
   { value: 'STAFF', label: '매장 직원' },
   { value: 'WAREHOUSE_STAFF', label: '창고 담당자' },
