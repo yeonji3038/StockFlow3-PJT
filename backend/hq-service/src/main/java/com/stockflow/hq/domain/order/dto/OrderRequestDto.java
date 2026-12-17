@@ -1,6 +1,9 @@
 package com.stockflow.hq.domain.order.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,8 +20,9 @@ public class OrderRequestDto {
 
     private String note;
 
-    @NotNull(message = "발주 상세는 필수입니다.")
-    private List<OrderItemDto> items;
+    @NotEmpty(message = "발주 상세는 필수입니다.")
+    private List<@Valid OrderItemDto> items;
+
 
     @Getter
     @NoArgsConstructor
@@ -28,7 +32,7 @@ public class OrderRequestDto {
         @NotNull(message = "상품 옵션 ID는 필수입니다.")
         private Long productOptionId;
 
-        @NotNull(message = "수량은 필수입니다.")
+        @Positive(message = "수량은 1 이상이어야 합니다.")
         private int quantity;
     }
 }

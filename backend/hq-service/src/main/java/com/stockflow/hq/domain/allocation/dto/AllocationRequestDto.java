@@ -1,6 +1,9 @@
 package com.stockflow.hq.domain.allocation.dto;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,8 +22,8 @@ public class AllocationRequestDto {
     private Long storeId;
 
 
-    @NotNull(message = "배분 상세는 필수입니다.")
-    private List<AllocationItemDto> items;
+    @NotEmpty(message = "배분 상세는 필수입니다.")
+    private List<@Valid AllocationItemDto> items;
 
     @Getter
     @NoArgsConstructor
@@ -30,7 +33,7 @@ public class AllocationRequestDto {
         @NotNull(message = "상품 옵션 ID는 필수입니다.")
         private Long productOptionId;
 
-        @NotNull(message = "수량은 필수입니다.")
+        @Positive(message = "수량은 1 이상이어야 합니다.")
         private int quantity;
     }
 }
