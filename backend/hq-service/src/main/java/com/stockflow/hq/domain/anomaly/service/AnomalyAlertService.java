@@ -41,6 +41,12 @@ public class AnomalyAlertService {
             return;
         }
 
+        // 재고가 줄어든 경우만 탐지 (입고 + 보충은 정상 업무)
+        if (event.getChangedAmount() >= 0) {
+            return;
+        }
+
+
         LocalDate eventDate = event.getTimestamp() != null
                 ? event.getTimestamp().toLocalDate()
                 : LocalDate.now();
@@ -93,6 +99,13 @@ public class AnomalyAlertService {
         return anomalyAlertRepository.findByResolvedFalseOrderByCreatedAtDesc().stream()
                 .map(AnomalyAlertResponseDto::from)
                 .toList();
+    }
+
+    // 알림 1건 상세 조회 (없으면 예외)
+    public AnomalyAlertResponseDto findById(Long id) {
+        return anomalyAlertRepository.findById(id)
+                .map(AnomalyAlertResponseDto::from)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ANOMALY_ALERT_NOT_FOUND));
     }
 
     @Transactional

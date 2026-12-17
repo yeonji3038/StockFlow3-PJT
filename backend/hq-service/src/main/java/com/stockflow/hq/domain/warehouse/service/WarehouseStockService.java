@@ -16,6 +16,7 @@ import com.stockflow.hq.global.websocket.StockWebSocketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +33,7 @@ public class WarehouseStockService {
     private final WarehouseRepository warehouseRepository;
     private final ProductOptionRepository productOptionRepository;
     private final StockWebSocketService stockWebSocketService;
-    private final StockEventProducer stockEventProducer;
+    private final ApplicationEventPublisher eventPublisher;
 
     private static final int LOW_STOCK_THRESHOLD = 10;
 
@@ -93,6 +94,11 @@ public class WarehouseStockService {
         int newQty = request.getQuantity();
         int diff = newQty - oldQty;
 
+        // 이미 승인돼 예약된 수량보다 적게는 수정할 수 없다
+        if (newQty < warehouseStock.getReservedQuantity()) {
+            throw new BusinessException(ErrorCode.WAREHOUSE_STOCK_BELOW_RESERVED);
+        }
+
         warehouseStock.updateQuantity(request.getQuantity());
 
         // WebSocket: 저재고 감지 시 알림 + 대시보드 갱신
@@ -107,7 +113,7 @@ public class WarehouseStockService {
         }
         // Kafka 이벤트 발행 (수량 변동이 있을 때만)
         if (diff != 0) {
-            stockEventProducer.sendStockChangeEvent(
+            eventPublisher.publishEvent(
                     StockChangeEvent.builder()
                             .productId(warehouseStock.getProductOption().getId())
                             .productName(warehouseStock.getProductOption().getSkuCode())

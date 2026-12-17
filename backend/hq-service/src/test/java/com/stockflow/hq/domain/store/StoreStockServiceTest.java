@@ -15,7 +15,6 @@ import com.stockflow.hq.domain.store.repository.StoreStockRepository;
 import com.stockflow.hq.domain.store.service.StoreStockService;
 import com.stockflow.hq.domain.user.entity.User;
 import com.stockflow.hq.domain.user.repository.UserRepository;
-import com.stockflow.hq.global.kafka.producer.StockEventProducer;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -23,6 +22,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Optional;
@@ -38,7 +38,7 @@ class StoreStockServiceTest {
     @Mock ProductOptionRepository productOptionRepository;
     @Mock StockHistoryService stockHistoryService;
     @Mock UserRepository userRepository;
-    @Mock StockEventProducer stockEventProducer;
+    @Mock ApplicationEventPublisher eventPublisher;
     @InjectMocks StoreStockService storeStockService;
 
     @ParameterizedTest

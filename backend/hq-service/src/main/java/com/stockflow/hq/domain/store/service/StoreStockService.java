@@ -19,6 +19,7 @@ import com.stockflow.hq.global.kafka.producer.StockEventProducer;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +37,7 @@ public class StoreStockService {
     private final ProductOptionRepository productOptionRepository;
     private final StockHistoryService stockHistoryService;
     private final UserRepository userRepository;
-    private final StockEventProducer stockEventProducer;
+    private final ApplicationEventPublisher eventPublisher;
 
     // 매장 재고 등록
     @Transactional
@@ -103,7 +104,7 @@ public class StoreStockService {
                     updatedBy
             );
             // Kafka 이벤트 발행
-            stockEventProducer.sendStockChangeEvent(
+            eventPublisher.publishEvent(
                     StockChangeEvent.builder()
                             .productId(storeStock.getProductOption().getId())
                             .productName(storeStock.getProductOption().getSkuCode())

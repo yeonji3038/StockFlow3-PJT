@@ -24,6 +24,12 @@ public class AnomalyAlertController {
         return ResponseEntity.ok(alerts);
     }
 
+    // 이상탐지 알림 상세 조회
+    @GetMapping("/{id}")
+    public ResponseEntity<AnomalyAlertResponseDto> getAlert(@PathVariable Long id) {
+        return ResponseEntity.ok(anomalyAlertService.findById(id));
+    }
+
     @PatchMapping("/{id}/resolve")
     public ResponseEntity<Void> resolveAlert(@PathVariable Long id) {
         anomalyAlertService.resolve(id);
