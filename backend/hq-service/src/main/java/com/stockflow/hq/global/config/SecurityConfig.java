@@ -82,6 +82,10 @@ public class SecurityConfig {
 
                         .requestMatchers(HttpMethod.GET, "/api/reports/weekly", "/api/reports/weekly/*/download").hasRole("HQ_STAFF")
 
+                        // 사용자 권한 수정·삭제 → 본사만 (본인 권한을 스스로 올리지 못하게)
+                        .requestMatchers(HttpMethod.PUT, "/api/users/**").hasRole("HQ_STAFF")
+                        .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("HQ_STAFF")
+
 
                         // 나머지는 인증 필요
                         .anyRequest().authenticated()
