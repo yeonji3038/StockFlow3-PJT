@@ -95,6 +95,13 @@ public class AnomalyAlertService {
                 .toList();
     }
 
+    // 알림 1건 상세 조회 (없으면 예외)
+    public AnomalyAlertResponseDto findById(Long id) {
+        return anomalyAlertRepository.findById(id)
+                .map(AnomalyAlertResponseDto::from)
+                .orElseThrow(() -> new BusinessException(ErrorCode.ANOMALY_ALERT_NOT_FOUND));
+    }
+
     @Transactional
     public void resolve(Long id) {
         AnomalyAlert alert = anomalyAlertRepository.findById(id)

@@ -86,6 +86,9 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/users/**").hasRole("HQ_STAFF")
                         .requestMatchers(HttpMethod.DELETE, "/api/users/**").hasRole("HQ_STAFF")
 
+                        // 이상탐지 알림: 조회,확인 처리는 본사 직원만 가능
+                        .requestMatchers("/api/anomaly-alerts/**").hasRole("HQ_STAFF")
+
 
                         // 나머지는 인증 필요
                         .anyRequest().authenticated()
