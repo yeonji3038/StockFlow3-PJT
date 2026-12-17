@@ -41,6 +41,8 @@ public enum ErrorCode {
     WAREHOUSE_NOT_FOUND(HttpStatus.NOT_FOUND, "WAREHOUSE_NOT_FOUND", "창고를 찾을 수 없습니다."),
     WAREHOUSE_STOCK_NOT_FOUND(HttpStatus.NOT_FOUND, "WAREHOUSE_STOCK_NOT_FOUND", "창고 재고를 찾을 수 없습니다."),
     WAREHOUSE_STOCK_INSUFFICIENT(HttpStatus.BAD_REQUEST, "WAREHOUSE_STOCK_INSUFFICIENT", "창고 재고가 부족합니다."),
+    WAREHOUSE_STOCK_BELOW_RESERVED(HttpStatus.BAD_REQUEST, "WAREHOUSE_STOCK_BELOW_RESERVED", "예약된 수량보다 적게 수정할 수 없습니다."),
+
 
     // 매장 재고
     STORE_STOCK_NOT_FOUND(HttpStatus.NOT_FOUND, "STORE_STOCK_NOT_FOUND", "매장 재고를 찾을 수 없습니다."),

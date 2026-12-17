@@ -93,6 +93,11 @@ public class WarehouseStockService {
         int newQty = request.getQuantity();
         int diff = newQty - oldQty;
 
+        // 이미 승인돼 예약된 수량보다 적게는 수정할 수 없다
+        if (newQty < warehouseStock.getReservedQuantity()) {
+            throw new BusinessException(ErrorCode.WAREHOUSE_STOCK_BELOW_RESERVED);
+        }
+
         warehouseStock.updateQuantity(request.getQuantity());
 
         // WebSocket: 저재고 감지 시 알림 + 대시보드 갱신
