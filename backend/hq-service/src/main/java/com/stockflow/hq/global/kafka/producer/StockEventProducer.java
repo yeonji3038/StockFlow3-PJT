@@ -5,6 +5,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 @Slf4j
 @Service
@@ -15,6 +17,7 @@ public class StockEventProducer {
 
     private final KafkaTemplate<String, StockChangeEvent> kafkaTemplate;
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void sendStockChangeEvent(StockChangeEvent event) {
 
         kafkaTemplate.send(TOPIC, String.valueOf(event.getProductId()), event)

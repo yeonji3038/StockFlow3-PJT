@@ -16,6 +16,7 @@ import com.stockflow.hq.global.websocket.StockWebSocketService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,7 +33,7 @@ public class WarehouseStockService {
     private final WarehouseRepository warehouseRepository;
     private final ProductOptionRepository productOptionRepository;
     private final StockWebSocketService stockWebSocketService;
-    private final StockEventProducer stockEventProducer;
+    private final ApplicationEventPublisher eventPublisher;
 
     private static final int LOW_STOCK_THRESHOLD = 10;
 
@@ -112,7 +113,7 @@ public class WarehouseStockService {
         }
         // Kafka 이벤트 발행 (수량 변동이 있을 때만)
         if (diff != 0) {
-            stockEventProducer.sendStockChangeEvent(
+            eventPublisher.publishEvent(
                     StockChangeEvent.builder()
                             .productId(warehouseStock.getProductOption().getId())
                             .productName(warehouseStock.getProductOption().getSkuCode())
