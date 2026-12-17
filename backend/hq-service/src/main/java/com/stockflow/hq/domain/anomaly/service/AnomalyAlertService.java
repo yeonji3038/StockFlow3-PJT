@@ -41,6 +41,12 @@ public class AnomalyAlertService {
             return;
         }
 
+        // 재고가 줄어든 경우만 탐지 (입고 + 보충은 정상 업무)
+        if (event.getChangedAmount() >= 0) {
+            return;
+        }
+
+
         LocalDate eventDate = event.getTimestamp() != null
                 ? event.getTimestamp().toLocalDate()
                 : LocalDate.now();
