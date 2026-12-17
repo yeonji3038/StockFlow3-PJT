@@ -32,6 +32,10 @@ public class UserService {
     // 회원 가입
     @Transactional
     public UserResponseDto create(UserRequestDto request) {
+        // 본사 계정은 셀프 가입 불가
+        if (request.getRole() == UserRole.HQ_STAFF) {
+            throw new BusinessException(ErrorCode.HQ_SIGNUP_NOT_ALLOWED);
+        }
         if (userRepository.findByEmail(request.getEmail()).isPresent()) {
             throw new BusinessException(ErrorCode.EMAIL_ALREADY_EXISTS);
         }
